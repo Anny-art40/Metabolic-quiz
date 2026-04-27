@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preliminary Biosystemic Assessment 2026</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root { --primary: #2d5a27; --bg: #f9fbf9; --text: #1a1a1a; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); margin: 0; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        #quiz-container { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); width: 90%; max-width: 500px; text-align: center; }
+        .progress-bar { width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-bottom: 30px; overflow: hidden; }
+        #progress { height: 100%; background: var(--primary); width: 0%; transition: 0.4s; }
+        h2 { font-weight: 600; font-size: 1.4rem; margin-bottom: 25px; line-height: 1.4; }
+        .option { display: block; width: 100%; padding: 15px; margin: 10px 0; border: 1.5px solid #e0e0e0; border-radius: 12px; cursor: pointer; transition: 0.3s; font-size: 1rem; text-align: left; }
+        .option:hover { border-color: var(--primary); background: #f0f7f0; }
+        input[type="email"] { width: 100%; padding: 15px; border: 1.5px solid #e0e0e0; border-radius: 12px; margin-bottom: 20px; box-sizing: border-box; font-size: 1rem; }
+        button { background: var(--primary); color: white; border: none; padding: 15px 30px; border-radius: 12px; cursor: pointer; font-size: 1rem; font-weight: 600; width: 100%; }
+        #result-screen, #email-screen { display: none; }
+        .report-box { text-align: left; background: #f4f4f4; padding: 20px; border-radius: 12px; margin: 20px 0; font-size: 0.95rem; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div class="progress-bar"><div id="progress"></div></div>
+    
+    <!-- Question Section -->
+    <div id="question-section">
+        <h2 id="question-text">Loading Assessment...</h2>
+        <div id="options-container"></div>
+    </div>
+
+    <!-- Email Section -->
+    <div id="email-screen">
+        <h2>Assessment Complete.</h2>
+        <p>Where should we send your Personalized 2026 Metabolic Map?</p>
+        <input type="email" id="email-input" placeholder="Enter your best email..." required>
+        <button onclick="showResults()">Generate My Full Report →</button>
+    </div>
+
+    <!-- Result Section -->
+    <div id="result-screen">
+        <h2 style="color:var(--primary)">Clinical Profile Identified</h2>
+        <div class="report-box" id="result-text"></div>
+        <p style="font-size: 0.85rem; color: #666;">*Results based on biosystemic signaling data.</p>
+        <button onclick="redirectToLanding()">Access My Personalized Meal Plan & Protocol</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        { q: "How does your system react to a high-carbohydrate meal?", options: ["I feel energized", "I crash within 60 minutes", "I feel immediate bloating"], tags: ["fat-burn", "metabolism", "bloat"] },
+        { q: "Where is your primary 'Adipose Retention' (Stubborn Fat)?", options: ["Midsection/Belly", "Peripheral (Hips/Thighs)", "Uniformly Distributed"], tags: ["hormone", "metabolism", "fat-burn"] },
+        { q: "Rate your 'Wake-Up' energy levels without stimulants:", options: ["Refreshed", "Brain Fog / Heavy", "Fatigued but anxious"], tags: ["detox", "hormone", "detox"] },
+        { q: "Do you experience systemic inflammation or 'puffiness'?", options: ["Rarely", "Morning puffiness in face/hands", "Frequent abdominal bloating"], tags: ["detox", "bloat", "bloat"] },
+        { q: "How is your focus and mental clarity by 3:00 PM?", options: ["Laser sharp", "Mental fatigue", "Uncontrollable sugar cravings"], tags: ["metabolism", "fat-burn", "hormone"] },
+        { q: "Rate your current digestive cycle consistency:", options: ["Efficient & Regular", "Sluggish / Infrequent", "Irregular regardless of diet"], tags: ["fat-burn", "bloat", "detox"] },
+        { q: "How does stress affect your appetite?", options: ["I stop eating", "I crave salt/crunchy", "I crave sweets/sugar"], tags: ["hormone", "metabolism", "hormone"] },
+        { q: "Is your skin often dull or prone to breakouts recently?", options: ["Clear", "Dull/Dry", "Frequent congestion"], tags: ["fat-burn", "detox", "detox"] },
+        { q: "If you could switch off ONE signal today, what would it be?", options: ["The Bloating", "The Hunger", "The Exhaustion"], tags: ["bloat", "fat-burn", "hormone"] }
+    ];
+
+    let currentQ = 0;
+    let scores = { "metabolism": 0, "detox": 0, "hormone": 0, "bloat": 0, "fat-burn": 0 };
+
+    function loadQuestion() {
+        const q = questions[currentQ];
+        document.getElementById("question-text").innerText = q.q;
+        const container = document.getElementById("options-container");
+        container.innerHTML = "";
+        q.options.forEach((opt, i) => {
+            const div = document.createElement("div");
+            div.className = "option";
+            div.innerText = opt;
+            div.onclick = () => selectOption(q.tags[i]);
+            container.appendChild(div);
+        });
+        document.getElementById("progress").style.width = ((currentQ / questions.length) * 100) + "%";
+    }
+
+    function selectOption(tag) {
+        scores[tag]++;
+        currentQ++;
+        if (currentQ < questions.length) { loadQuestion(); } 
+        else { 
+            document.getElementById("question-section").style.display = "none";
+            document.getElementById("email-screen").style.display = "block";
+            document.getElementById("progress").style.width = "100%";
+        }
+    }
+
+    function showResults() {
+        const email = document.getElementById("email-input").value;
+        if(!email.includes("@")) { alert("Please enter a valid email."); return; }
+        
+        document.getElementById("email-screen").style.display = "none";
+        document.getElementById("result-screen").style.display = "block";
+
+        const winner = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+        let report = "";
+
+        if(winner === "metabolism") report = "<strong>Core Profile: Metabolic Stagnation.</strong> Your system is currently in 'Economy Mode,' meaning your resting caloric burn is low. To fix this, you require a <strong>Metabolism Re-Ignition</strong> to force your cells to use stored energy for fuel.";
+        if(winner === "detox") report = "<strong>Core Profile: Systemic Toxicity.</strong> Your filters (liver/kidneys) are currently overwhelmed, leading to dull skin and morning fatigue. You require a <strong>Deep Cellular Detox</strong> to clear the internal 'sludge' before fat-loss can begin.";
+        if(winner === "hormone") report = "<strong>Core Profile: Hormonal Imbalance (Cortisol/Insulin).</strong> Your brain is signaling 'Emergency Mode,' causing fat storage around the midsection. You need a <strong>Hormone Signaling Reset</strong> to switch off the survival reflex.";
+        if(winner === "bloat") report = "<strong>Core Profile: Microbiome Motility Delay.</strong> Your gut bacteria are fermenting food too quickly, causing the 'balloon' effect. You need an aggressive <strong>Bloat Banishing Protocol</strong> to restore gut-wall integrity.";
+        if(winner === "fat-burn") report = "<strong>Core Profile: Glycemic Resistance.</strong> Your body is currently 'Sugar Dependent.' You need to transform into a <strong>Fat Burning Machine</strong> by re-training your mitochondria to utilize ketones instead of glucose.";
+
+        document.getElementById("result-text").innerHTML = report;
+    }
+
+    function redirectToLanding() {
+        window.location.href = "https://www.metabolicresetprotocol.top/";
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
